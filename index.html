@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gavin Zhang Piano Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --white: #f5f2ed;
+  --ink: #1a1a1a;
+  --grey: #8a8a8a;
+  --light-grey: #e8e4de;
+  --accent: #c4a882;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--white);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--black);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s;
+  mix-blend-mode: multiply;
+}
+.cursor-follow {
+  position: fixed;
+  width: 40px; height: 40px;
+  border: 1px solid var(--black);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: left 0.12s ease, top 0.12s ease;
+  mix-blend-mode: multiply;
+}
+
+/* NOISE OVERLAY */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999; opacity: 0.5;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem 3rem;
+  mix-blend-mode: multiply;
+}
+.nav-logo {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 1rem;
+  color: var(--black);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--black);
+  text-decoration: none;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--black);
+  transition: width 0.3s;
+}
+.nav-links a:hover::after { width: 100%; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  background: var(--black);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Piano keys decoration */
+.piano-keys {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.key-white {
+  flex: 1;
+  height: 180px;
+  background: var(--white);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-bottom: none;
+}
+.key-black {
+  position: absolute;
+  width: 3.2%;
+  height: 110px;
+  background: var(--black);
+  border: 1px solid rgba(255,255,255,0.15);
+  bottom: 70px;
+  z-index: 2;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10rem 3rem 4rem;
+  position: relative; z-index: 1;
+}
+
+.hero-eyebrow {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.3s forwards;
+}
+
+.hero-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(4rem, 10vw, 9rem);
+  color: var(--white);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.5s forwards;
+}
+.hero-title .outline {
+  -webkit-text-stroke: 1px var(--white);
+  color: transparent;
+}
+.hero-title .accent { color: var(--accent); }
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2rem 3rem 3rem;
+  position: relative; z-index: 1;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+.hero-desc {
+  font-size: 0.88rem;
+  color: rgba(245,242,237,0.5);
+  font-weight: 400;
+  line-height: 1.8;
+  max-width: 380px;
+}
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 1rem;
+  padding: 1rem 2rem;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  text-decoration: none;
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background 0.3s, border-color 0.3s;
+}
+.hero-cta:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+.hero-cta::after { content: '→'; transition: transform 0.3s; }
+.hero-cta:hover::after { transform: translateX(4px); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* MARQUEE */
+.marquee-bar {
+  background: var(--accent);
+  padding: 0.7rem 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee-inner {
+  display: inline-block;
+  animation: marquee 20s linear infinite;
+}
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 1.5rem;
+  margin-right: 3rem;
+  font-family: 'Shippori Mincho', serif;
+  font-size: 0.85rem;
+  color: var(--black);
+  letter-spacing: 0.06em;
+}
+.marquee-dot { width: 4px; height: 4px; background: var(--black); border-radius: 50%; opacity: 0.4; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* SECTIONS */
+section { padding: 8rem 3rem; }
+
+/* ABOUT */
+#about {
+  background: var(--white);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  min-height: 80vh;
+}
+.about-left {
+  padding: 7rem 4rem 7rem 3rem;
+  border-right: 1px solid var(--light-grey);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.about-right {
+  padding: 7rem 3rem 7rem 4rem;
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.section-num {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--grey);
+  letter-spacing: 0.2em;
+  margin-bottom: 1.5rem;
+}
+.section-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 2rem;
+  letter-spacing: -0.02em;
+}
+.section-body {
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: var(--grey);
+  font-weight: 400;
+  max-width: 440px;
+}
+
+.about-stat {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--light-grey);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.stat-num {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--black);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.stat-label {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--grey);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.about-quote {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  color: var(--white);
+  font-weight: 500;
+  line-height: 1.25;
+  font-style: italic;
+  margin-bottom: 3rem;
+}
+.about-quote-attr {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.about-tags {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-top: auto;
+}
+.about-tag {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(255,255,255,0.15);
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* LESSONS */
+#lessons {
+  background: var(--black);
+  padding: 8rem 3rem;
+}
+#lessons .section-title { color: var(--white); }
+
+.lessons-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: 2rem;
+}
+.lessons-sub {
+  font-size: 0.88rem;
+  color: var(--grey);
+  max-width: 360px;
+  line-height: 1.8;
+}
+
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.lesson-card {
+  padding: 3rem 2.5rem;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+}
+.lesson-card:last-child { border-right: none; }
+.lesson-card:hover { background: rgba(255,255,255,0.03); }
+.lesson-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.lesson-card:hover::before { transform: scaleX(1); }
+
+.lesson-num {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  margin-bottom: 2rem;
+}
+.lesson-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 1.5rem;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  line-height: 1.2;
+}
+.lesson-desc {
+  font-size: 0.82rem;
+  color: var(--grey);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+.lesson-price {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 2.8rem;
+  color: var(--white);
+  font-weight: 700;
+  line-height: 1;
+}
+.lesson-price sup { font-size: 1.2rem; vertical-align: super; }
+.lesson-duration {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--grey);
+  letter-spacing: 0.1em;
+  margin-top: 0.3rem;
+}
+
+/* PROCESS */
+#process {
+  background: var(--white);
+  padding: 8rem 3rem;
+}
+.process-grid {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 6rem;
+  align-items: start;
+}
+.process-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 2rem;
+}
+.process-step {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--light-grey);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: start;
+  transition: padding-left 0.3s;
+}
+.process-step:hover { padding-left: 1rem; }
+.step-num {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  padding-top: 0.2rem;
+}
+.step-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--black);
+}
+.step-desc {
+  font-size: 0.82rem;
+  color: var(--grey);
+  line-height: 1.8;
+}
+
+/* CONTACT */
+#contact {
+  background: var(--black);
+  padding: 8rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+#contact::before {
+  content: '♪';
+  position: absolute;
+  font-family: 'Shippori Mincho', serif;
+  font-size: 30rem;
+  color: rgba(255,255,255,0.02);
+  right: -3rem;
+  bottom: -5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8rem;
+  align-items: start;
+}
+.contact-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  color: var(--white);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 3rem;
+}
+.contact-title .outline {
+  -webkit-text-stroke: 1px var(--white);
+  color: transparent;
+}
+
+.contact-items { display: flex; flex-direction: column; gap: 0; }
+.contact-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  text-decoration: none;
+  transition: padding-left 0.3s;
+}
+.contact-item:hover { padding-left: 1rem; }
+.contact-label {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--grey);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.contact-val {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 1rem;
+  color: var(--white);
+  font-weight: 500;
+}
+.contact-arrow { color: var(--accent); font-size: 1rem; transition: transform 0.3s; }
+.contact-item:hover .contact-arrow { transform: translateX(4px); }
+
+.contact-right { padding-top: 1rem; }
+.contact-big-text {
+  font-family: 'Shippori Mincho', serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: rgba(255,255,255,0.15);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 3rem;
+}
+.contact-big-text em { color: var(--accent); font-style: normal; }
+
+.contact-hours {
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 2rem;
+  margin-top: 2rem;
+}
+.hours-title {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+.hours-row {
+  display: flex; justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.55);
+}
+.hours-row:last-child { border-bottom: none; }
+.hours-row span { color: var(--white); font-weight: 500; }
+
+/* FOOTER */
+footer {
+  background: var(--white);
+  padding: 2rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--light-grey);
+}
+.footer-logo {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 0.9rem;
+  color: var(--black);
+  font-weight: 600;
+}
+.footer-copy {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--grey);
+  letter-spacing: 0.1em;
+}
+.footer-links { display: flex; gap: 2rem; }
+.footer-links a {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--grey);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--black); }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  nav { padding: 1.2rem 1.5rem; }
+  .hero-content, .hero-bottom { padding-left: 1.5rem; padding-right: 1.5rem; }
+  #about { grid-template-columns: 1fr; }
+  .about-left { border-right: none; border-bottom: 1px solid var(--light-grey); }
+  .lessons-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .lessons-grid { grid-template-columns: 1fr; }
+  .lesson-card { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .process-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .contact-layout { grid-template-columns: 1fr; gap: 4rem; }
+  section { padding: 5rem 1.5rem; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follow" id="cursorFollow"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">張 · Piano Studio</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#lessons">Lessons</a></li>
+    <li><a href="#process">How It Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="piano-keys" id="pianoKeys"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Markham, Ontario · Est. 2026</div>
+    <h1 class="hero-title">
+      Piano<br>
+      <span class="outline">Lessons</span><br>
+      <span class="accent">張</span>
+    </h1>
+  </div>
+  <div class="hero-bottom">
+    <p class="hero-desc">Private piano instruction for students aged 5–17. Where discipline meets creativity, and technique becomes expression.</p>
+    <a href="#lessons" class="hero-cta">View Lessons</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-inner">
+    <span class="marquee-item">Private Lessons <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Ages 5–17 <span class="marquee-dot"></span></span>
+    <span class="marquee-item">All Skill Levels <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Markham, Ontario <span class="marquee-dot"></span></span>
+    <span class="marquee-item">RCM Preparation <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gavin Zhang <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Private Lessons <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Ages 5–17 <span class="marquee-dot"></span></span>
+    <span class="marquee-item">All Skill Levels <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Markham, Ontario <span class="marquee-dot"></span></span>
+    <span class="marquee-item">RCM Preparation <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gavin Zhang <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="section-num">01 — About</div>
+    <h2 class="section-title">Music is a<br>language.<br>Learn to<br>speak it.</h2>
+    <p class="section-body">Gavin Zhang Piano Studio offers private piano instruction in Markham, Ontario. Every lesson is tailored — built around the student's pace, goals, and musical interests. Whether your child is touching keys for the first time or preparing for RCM examinations, there is a seat at this piano for them.</p>
+    <div class="about-stat">
+      <div>
+        <div class="stat-num">5–17</div>
+        <div class="stat-label">Age range</div>
+      </div>
+      <div>
+        <div class="stat-num">RCM</div>
+        <div class="stat-label">Exam prep included</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal">
+    <div>
+      <p class="about-quote">"The piano is the easiest instrument to play in the beginning, and the hardest to master."</p>
+      <div class="about-quote-attr">— Beethoven</div>
+    </div>
+    <div class="about-tags">
+      <span class="about-tag">Classical</span>
+      <span class="about-tag">Contemporary</span>
+      <span class="about-tag">Music Theory</span>
+      <span class="about-tag">Sight Reading</span>
+      <span class="about-tag">RCM</span>
+      <span class="about-tag">Beginner</span>
+      <span class="about-tag">Advanced</span>
+    </div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section id="lessons">
+  <div class="lessons-header reveal">
+    <div>
+      <div class="section-num" style="color:var(--grey)">02 — Lessons</div>
+      <h2 class="section-title">Simple,<br>transparent<br>pricing.</h2>
+    </div>
+    <p class="lessons-sub">Two lesson formats. One goal — to make your child a confident, expressive musician. All levels welcome, all ages from 5 to 17.</p>
+  </div>
+  <div class="lessons-grid reveal">
+    <div class="lesson-card">
+      <div class="lesson-num">01 — HALF HOUR</div>
+      <div class="lesson-title">30-Minute<br>Session</div>
+      <p class="lesson-desc">Ideal for younger beginners aged 5–8. Short, focused, and designed to build foundational technique and love for the instrument before attention spans are stretched.</p>
+      <div class="lesson-price"><sup>$</sup>23</div>
+      <div class="lesson-duration">Per session · Ages 5–8 recommended</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">02 — 45 MINUTES</div>
+      <div class="lesson-title">45-Minute<br>Session</div>
+      <p class="lesson-desc">The standard lesson format for developing and advancing students. Enough time to warm up, work on technique, learn repertoire, and cover theory — all in a single session.</p>
+      <div class="lesson-price"><sup>$</sup>34</div>
+      <div class="lesson-duration">Per session · Ages 9–17 recommended</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">03 — EXAM PREP</div>
+      <div class="lesson-title">RCM<br>Preparation</div>
+      <p class="lesson-desc">Royal Conservatory of Music examination preparation included at no additional charge. Scales, technique, repertoire, ear training, and sight reading — all covered within regular lesson time.</p>
+      <div class="lesson-price" style="font-size:1.6rem;padding-top:0.5rem">Included</div>
+      <div class="lesson-duration">No extra charge · All RCM grades</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-grid">
+    <div class="reveal">
+      <div class="section-num">03 — How It Works</div>
+      <h2 class="section-title">Getting<br>started<br>is simple.</h2>
+    </div>
+    <div class="process-steps reveal">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div>
+          <div class="step-title">Reach out</div>
+          <p class="step-desc">Send a message by phone or email. Let Gavin know your child's age, current level, and what you're hoping to achieve. A response comes within 24 hours.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div>
+          <div class="step-title">First lesson assessment</div>
+          <p class="step-desc">The first lesson is an informal assessment — no pressure, no grades. Gavin gets to know the student, their interests, and their level. The lesson plan is built from there.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div>
+          <div class="step-title">Set your schedule</div>
+          <p class="step-desc">Lessons are held at the studio at 8110 Birchmount Rd, Markham. A consistent weekly time slot is reserved for your child — same time, same day, every week.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div>
+          <div class="step-title">Learn and grow</div>
+          <p class="step-desc">Each lesson builds on the last. Progress is tracked, repertoire grows, and optional RCM examinations mark meaningful milestones. Informal recitals celebrate student achievements.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-layout">
+    <div class="reveal">
+      <div class="section-num" style="color:var(--grey)">04 — Contact</div>
+      <h2 class="contact-title">
+        Get in<br>
+        <span class="outline">Touch</span>
+      </h2>
+      <div class="contact-items">
+        <a href="tel:4168210322" class="contact-item">
+          <span class="contact-label">Phone / Text</span>
+          <span class="contact-val">(416) 821-0322</span>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="mailto:gavinzhang@live.ca" class="contact-item">
+          <span class="contact-label">Email</span>
+          <span class="contact-val">gavinzhang@live.ca</span>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="https://gavinzhang0-art.github.io/piano-studio/" target="_blank" class="contact-item">
+          <span class="contact-label">Website</span>
+          <span class="contact-val">gavinzhang0-art.github.io</span>
+          <span class="contact-arrow">→</span>
+        </a>
+        <div class="contact-item" style="cursor:default">
+          <span class="contact-label">Studio Address</span>
+          <span class="contact-val" style="text-align:right;font-size:0.85rem">8110 Birchmount Rd<br>Markham ON L6G 0E3</span>
+          <span class="contact-arrow" style="opacity:0">→</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right reveal">
+      <p class="contact-big-text">Every great musician started with a single lesson. <em>Yours starts here.</em></p>
+      <div class="contact-hours">
+        <div class="hours-title">Studio Hours</div>
+        <div class="hours-row">Monday – Friday <span>After school hours</span></div>
+        <div class="hours-row">Saturday <span>9:00 AM – 6:00 PM</span></div>
+        <div class="hours-row">Sunday <span>By appointment</span></div>
+        <div class="hours-row">Response time <span>Within 24 hours</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">張 · Gavin Zhang Piano Studio</div>
+  <div class="footer-copy">© 2026 · Markham, Ontario</div>
+  <div class="footer-links">
+    <a href="tel:4168210322">Call</a>
+    <a href="mailto:gavinzhang@live.ca">Email</a>
+    <a href="https://gavinzhang0-art.github.io/piano-studio/" target="_blank">Site</a>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const follow = document.getElementById('cursorFollow');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+setInterval(() => {
+  follow.style.left = mx + 'px';
+  follow.style.top = my + 'px';
+}, 60);
+
+// Piano keys
+const keysContainer = document.getElementById('pianoKeys');
+const whitePattern = [0,1,2,3,4,5,6];
+const blackOffsets = [1,2,4,5,6];
+const totalWhite = 52;
+for (let i = 0; i < totalWhite; i++) {
+  const key = document.createElement('div');
+  key.className = 'key-white';
+  keysContainer.appendChild(key);
+}
+const containerWidth = window.innerWidth;
+const keyWidth = containerWidth / totalWhite;
+blackOffsets.forEach(offset => {
+  for (let octave = 0; octave < 7; octave++) {
+    const black = document.createElement('div');
+    black.className = 'key-black';
+    const whiteIndex = octave * 7 + offset;
+    black.style.left = ((whiteIndex - 0.35) * keyWidth) + 'px';
+    black.style.width = (keyWidth * 0.65) + 'px';
+    keysContainer.appendChild(black);
+  }
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
